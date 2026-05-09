@@ -1,0 +1,324 @@
+/* =====================================================================
+   Choice Reviews — sub-site stylesheet
+   --------------------------------------------------------------------
+   Clean academic-journal look (white surface, red accent, serif body).
+   Original CSS; mirrors the *spirit* of an academic-review website,
+   not its specific brand assets — replace colours/logo as needed.
+   ===================================================================== */
+
+:root{
+  --ink:        #1f1d1b;
+  --muted:      #5a5550;
+  --rule:       #d8d2c5;
+  --bg:         #ffffff;
+  --surface:    #faf7f1;
+  --red:        #a02226;
+  --red-deep:   #7a1a1d;
+  --link:       #1f3b6b;
+}
+
+*{ box-sizing:border-box; }
+
+html,body{
+  margin:0; padding:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Source Sans 3", -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size:17px;
+  line-height:1.55;
+}
+
+a{ color:var(--link); text-decoration:none; }
+a:hover{ text-decoration:underline; text-underline-offset:2px; }
+
+/* ---------- masthead ---------- */
+.masthead{ border-bottom:3px solid var(--red); }
+.bar{
+  background:var(--red);
+  color:#fff;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:6px 24px;
+  font-size:.84rem;
+  letter-spacing:.05em;
+}
+.bar a, .bar a:hover{ color:#fff; }
+.bar .back{ font-weight:600; }
+.bar-label{ opacity:.85; font-style:italic; }
+
+.title-row{
+  padding:28px 24px 12px;
+  max-width:1100px; margin:0 auto;
+}
+.title-row h1{
+  font-family:"Source Serif 4", Georgia, serif;
+  font-size:2.4rem;
+  margin:0;
+  font-weight:700;
+  color:var(--red);
+  letter-spacing:-0.01em;
+}
+.title-row h1 span{ color:var(--ink); font-weight:600; }
+.tagline{ margin:6px 0 0; color:var(--muted); font-style:italic; }
+
+.topnav{
+  max-width:1100px; margin:0 auto;
+  padding:8px 24px 14px;
+  display:flex; flex-wrap:wrap; gap:6px 22px;
+  font-size:.94rem;
+}
+.topnav a{
+  color:var(--ink);
+  padding:6px 0;
+  border-bottom:2px solid transparent;
+}
+.topnav a:hover{ text-decoration:none; border-bottom-color:var(--red); }
+.topnav a.active{ color:var(--red); border-bottom-color:var(--red); font-weight:600; }
+
+/* ---------- breadcrumbs ---------- */
+.breadcrumbs{
+  max-width:1100px; margin:0 auto;
+  padding:14px 24px 0;
+  font-size:.85rem;
+  color:var(--muted);
+}
+.breadcrumbs span{ margin:0 4px; }
+.breadcrumbs .here{ color:var(--ink); }
+
+/* ---------- page ---------- */
+.page{
+  max-width:1100px;
+  margin:0 auto;
+  padding:18px 24px 64px;
+}
+
+.intro h2{
+  font-family:"Source Serif 4", Georgia, serif;
+  font-size:1.6rem;
+  font-weight:600;
+  margin:8px 0 12px;
+}
+.intro p{ color:var(--muted); max-width:74ch; }
+
+/* ---------- filters ---------- */
+.filters{
+  display:flex; flex-wrap:wrap; gap:18px; align-items:center;
+  margin:24px 0 16px;
+  padding:14px 16px;
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-radius:4px;
+  font-size:.9rem;
+}
+.filters label{ display:flex; flex-direction:column; gap:4px; font-weight:600; color:var(--muted); font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
+.filters select{
+  padding:6px 10px;
+  font-family:inherit;
+  font-size:.95rem;
+  color:var(--ink);
+  border:1px solid var(--rule);
+  background:#fff;
+  border-radius:3px;
+  min-width:160px;
+}
+.filters-note{
+  margin-left:auto;
+  color:var(--muted);
+  font-style:italic;
+  font-size:.82rem;
+}
+
+/* ---------- issue list ---------- */
+.issue-list{
+  list-style:none;
+  margin:24px 0 0;
+  padding:0;
+}
+.issue-row{
+  border-top:1px solid var(--rule);
+}
+.issue-row:last-child{ border-bottom:1px solid var(--rule); }
+
+.issue-link{
+  display:grid;
+  grid-template-columns: 96px 1fr auto;
+  gap:24px;
+  align-items:center;
+  padding:20px 8px;
+  color:inherit;
+  text-decoration:none;
+  transition:background .15s ease;
+}
+.issue-link:hover{ background:var(--surface); text-decoration:none; }
+.issue-link.disabled{ opacity:.55; cursor:not-allowed; }
+.issue-link.disabled:hover{ background:transparent; }
+
+.issue-cover{
+  width:96px;
+  border:1px solid var(--rule);
+  background:#fff;
+  box-shadow:0 1px 0 rgba(0,0,0,.04);
+}
+.issue-cover svg{ display:block; width:100%; height:auto; }
+
+.issue-meta h3{
+  margin:0 0 4px;
+  font-family:"Source Serif 4", Georgia, serif;
+  font-size:1.18rem;
+  font-weight:600;
+  color:var(--red-deep);
+}
+.issue-date{
+  margin:0 0 10px;
+  font-size:.84rem;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.issue-summary{ margin:0 0 6px; color:var(--ink); }
+.issue-stats{ margin:0; font-size:.84rem; color:var(--muted); }
+
+.issue-cta{
+  font-weight:600;
+  color:var(--red);
+  white-space:nowrap;
+  font-size:.95rem;
+}
+.issue-cta.muted{ color:var(--muted); font-weight:500; }
+
+/* ---------- issue page ---------- */
+.issue-hero{
+  display:grid;
+  grid-template-columns: 200px 1fr;
+  gap:32px;
+  align-items:start;
+  padding:24px 0 32px;
+  border-bottom:1px solid var(--rule);
+}
+.issue-hero .big-cover{
+  width:200px;
+  border:1px solid var(--rule);
+  box-shadow:0 6px 14px -8px rgba(0,0,0,.25);
+  background:#fff;
+}
+.issue-hero .big-cover svg{ display:block; width:100%; height:auto; }
+.issue-hero h2{
+  font-family:"Source Serif 4", Georgia, serif;
+  font-size:1.9rem;
+  margin:0 0 6px;
+  font-weight:700;
+  color:var(--red);
+}
+.issue-hero .issue-sub{
+  margin:0 0 18px;
+  font-size:.9rem;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.issue-hero .issue-blurb{ max-width:62ch; margin:0; }
+
+/* discipline groups inside an issue */
+.disciplines{ margin:36px 0 0; }
+.disciplines h3{
+  font-family:"Source Serif 4", Georgia, serif;
+  font-size:1.05rem;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--red);
+  margin:28px 0 8px;
+  padding:0 0 6px;
+  border-bottom:2px solid var(--red);
+}
+
+/* review entry — looks like an academic short review */
+.review{
+  padding:18px 0;
+  border-bottom:1px solid var(--rule);
+  display:grid;
+  grid-template-columns: 1fr;
+  gap:6px;
+}
+.review:last-child{ border-bottom:none; }
+.review .review-head{
+  display:flex; flex-wrap:wrap; gap:8px 14px; align-items:baseline;
+  font-size:.86rem;
+  color:var(--muted);
+}
+.review .ref{
+  font-weight:700;
+  color:var(--red);
+  font-family:"Source Serif 4", Georgia, serif;
+  letter-spacing:.04em;
+}
+.review h4{
+  margin:2px 0 2px;
+  font-family:"Source Serif 4", Georgia, serif;
+  font-size:1.05rem;
+  font-weight:600;
+}
+.review h4 i{ font-weight:600; }
+.review .citation{
+  font-size:.9rem;
+  color:var(--muted);
+  font-family:"Source Serif 4", Georgia, serif;
+}
+.review .abstract{
+  margin:4px 0 0;
+  font-family:"Source Serif 4", Georgia, serif;
+  line-height:1.55;
+}
+.review .reviewer{
+  font-size:.85rem;
+  color:var(--muted);
+  margin:6px 0 0;
+}
+.review .reviewer .level{
+  display:inline-block;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  background:var(--surface);
+  border:1px solid var(--rule);
+  padding:1px 6px;
+  border-radius:2px;
+  margin-left:6px;
+  color:var(--ink);
+}
+
+/* ---------- helper ---------- */
+.add-issue-hint{
+  margin:36px 0 0;
+  padding:14px 16px;
+  background:var(--surface);
+  border-left:3px solid var(--red);
+  font-size:.88rem;
+  color:var(--muted);
+}
+.add-issue-hint code{
+  background:#fff;
+  border:1px solid var(--rule);
+  padding:1px 5px;
+  border-radius:2px;
+  font-size:.85em;
+}
+
+/* ---------- footer ---------- */
+.footer{
+  border-top:1px solid var(--rule);
+  margin-top:32px;
+  padding:24px;
+  text-align:center;
+  font-size:.85rem;
+  color:var(--muted);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 720px){
+  .issue-link{ grid-template-columns: 72px 1fr; }
+  .issue-cover{ width:72px; }
+  .issue-cta{ grid-column: 2 / 3; }
+  .issue-hero{ grid-template-columns: 1fr; }
+  .issue-hero .big-cover{ width:140px; }
+  .filters-note{ margin-left:0; }
+}

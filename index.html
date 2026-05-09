@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中世纪文学期刊馆 · Scriptorium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="tn">
+  <div class="tn-inner">
+    <span class="tn-logo">S</span>
+    <div class="tn-titles">
+      <h1>中世纪文学期刊馆</h1>
+      <p>SCRIPTORIUM <span>·</span> A LIBRARY OF MEDIEVAL LITERARY JOURNALS</p>
+    </div>
+    <div class="tn-actions">
+      <button class="tn-btn" onclick="exportData()">导出 JSON</button>
+      <button class="tn-btn" onclick="document.getElementById('importInput').click()">导入 JSON</button>
+      <input type="file" id="importInput" accept="application/json" style="display:none" onchange="importData(this.files[0])">
+      <button class="tn-btn" onclick="resetAll()">重置</button>
+      <button class="tn-btn gold" onclick="openAddModal()">+ 新增期刊</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="sb" aria-label="期刊目录">
+    <header class="sb-head">
+      <h2>期刊目录</h2>
+      <span class="count" id="journalCount">0/0 本</span>
+      <span class="badge" id="storeBadge">~ 0 KB</span>
+    </header>
+    <input class="sb-search" type="search" placeholder="搜索期刊名 / 出版社…" oninput="filterSidebar(this.value)">
+    <div class="sb-row"><span><b>排序</b> · SORT BY</span><span class="row-r"><b>方向</b></span></div>
+    <div class="sb-sort">
+      <select id="sortBy" onchange="rerender()">
+        <option value="added">添加顺序</option>
+        <option value="founded">创刊年</option>
+        <option value="title">期刊名</option>
+      </select>
+      <button class="dir-btn" id="sortDir" onclick="toggleDir()">↑ 升</button>
+    </div>
+    <button class="sb-add" onclick="openAddModal()">+ 添加期刊</button>
+    <ul class="jc-list" id="journalList"></ul>
+  </aside>
+
+  <main class="mp" id="mainPanel">
+    <!-- rendered by JS -->
+  </main>
+
+</div>
+
+<!-- Add-journal modal -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal-card">
+    <h3>添加新期刊</h3>
+    <p class="modal-sub">只需要期刊名 + 一张封面图。其他字段进去后再慢慢填。</p>
+    <label>期刊英文名 <span style="color:#c4192a">*</span>
+      <input type="text" id="addTitleEn" placeholder="e.g. The Modern Philology Review">
+    </label>
+    <label>期刊中文名 <small>可选</small>
+      <input type="text" id="addTitleZh" placeholder="例如:现代语文学评论">
+    </label>
+    <label>封面图 <small>可选 — 不上传会自动按首字母生成临时封面,以后随时拖图替换</small>
+      <input type="file" id="addCover" accept="image/*">
+    </label>
+    <div class="modal-actions">
+      <button class="mp-btn" onclick="closeAddModal()">取消</button>
+      <button class="mp-btn primary" onclick="confirmAdd()">添加</button>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <span class="flourish">❦</span> Privately compiled · bound in pixels · A.D. MMXXVI <span class="flourish">❦</span>
+</footer>
+
+<script>
+/* ===================================================================
+   STATE
+   =================================================================== */
+const STORAGE_KEY = 'scriptorium.journals.v3';
+
+const SEED_JOURNALS = [
+  {
+    "id": "chaucer",
+    "titleEn": "The Chaucer Review",
+    "titleZh": "乔叟评论",
+    "subtitle": "A Journal of Medieval Studies and Literary Criticism",
+    "cover": null,
+    "palette": [
+      "#e8b53b",
+      "#d99a26",
+      "#3a2a08"
+    ],
+    "flag": "US",
+    "publisher": "Penn State University Press",
+    "platform": "Project MUSE · JSTOR",
+    "frequency": "季刊 · Quarterly (4 / year)",
+    "founded": "1966",
+    "issn": "0009-2002 · e-ISSN 1528-4204",
+    "subject": "Chaucer 研究 · 中古英语文学",
+    "sourceLabel": "psupress.org/journals/jnls_chaucer",
+    "sourceUrl": "https://www.psupress.org/journals/jnls_chaucer.html",
+    "about": "<p><strong>《乔叟评论》</strong>(<em>The Chaucer Review</em>)由 Robert W. Frank Jr. 与 Edmund Reiss 于 1966 年创立,Penn State University Press 出版,经同行评议。聚焦于乔叟(Geoffrey Chaucer)、其同时代作家、中古英语文学,以及与之相关的语言、版本考辨、社会与思想史议题,亦刊载关于中世纪哲学、神学与神话学的论文。每年四期。</p><p><em>The Chaucer Review</em> is a peer-reviewed quarterly devoted to Geoffrey Chaucer, his contemporaries, and Middle English literature; founded 1966.</p>",
+    "current": "<p><strong>当期完整目录请前往以下任一官方页面:</strong></p><ul><li>Project MUSE 当期 — <a href=\"https://muse.jhu.edu/journal/202\" target=\"_blank\" rel=\"noopener\">muse.jhu.edu/journal/202</a></li><li>JSTOR 最新一卷 — <a href=\"https://www.jstor.org/journal/chaucerrev\" target=\"_blank\" rel=\"noopener\">jstor.org/journal/chaucerrev</a></li><li>Penn State Press 期刊页 — <a href=\"https://www.psupress.org/journals/jnls_chaucer.html\" target=\"_blank\" rel=\"noopener\">psupress.org</a></li></ul><p><em>具体文章列表(题目、作者、页码、DOI)请自行从上方页面整理后粘贴在此。</em></p>",
+    "previous": "<p><strong>本刊自 Vol. 1 (1966) 至今,完整往期归档:</strong></p><ul><li><strong>Project MUSE</strong> — 1999 至今全文,<a href=\"https://muse.jhu.edu/journal/202\" target=\"_blank\" rel=\"noopener\">muse.jhu.edu/journal/202</a></li><li><strong>JSTOR</strong> — 1966 至今全文,<a href=\"https://www.jstor.org/journal/chaucerrev\" target=\"_blank\" rel=\"noopener\">jstor.org/journal/chaucerrev</a></li><li><strong>Penn State Press</strong> — 出版社主页,<a href=\"https://www.psupress.org/journals/jnls_chaucer.html\" target=\"_blank\" rel=\"noopener\">psupress.org/journals/jnls_chaucer.html</a></li><li><strong>Wikipedia</strong> — <a href=\"https://en.wikipedia.org/wiki/The_Chaucer_Review\" target=\"_blank\" rel=\"noopener\">en.wikipedia.org/wiki/The_Chaucer_Review</a></li></ul>",
+    "editors": "<p><strong>主编(信息可能更新,以官网为准):</strong></p><ul><li><strong>Susanna Fein</strong> — 主编(2001 至今),Kent State University</li><li><strong>David Raybin</strong> — 主编(2001 至今),Eastern Illinois University</li><li><strong>Megan Murton</strong> — 共同主编(Co-editor)</li><li><strong>Leah Schwebel</strong> — 共同主编(Co-editor)</li></ul><p><strong>历任主编:</strong> Robert W. Frank, Jr.(1966–2002,共同创办)、Edmund Reiss(共同创办)。</p><p>顾问编委会名单见 <a href=\"https://www.psupress.org/journals/jnls_chaucer.html\" target=\"_blank\" rel=\"noopener\">出版社官网</a>。</p>",
+    "submit": "<p><strong>投稿要求(以 Penn State University Press 最新指南为准):</strong></p><ul><li><strong>体例 Style</strong>: MLA</li><li><strong>篇幅 Length</strong>: 一般 8,000–12,000 词</li><li><strong>语种 Language</strong>: English</li><li><strong>同行评议 Peer Review</strong>: 双盲</li><li><strong>提交 Submission</strong>: 见 <a href=\"https://www.psupress.org/journals/jnls_chaucer.html\" target=\"_blank\" rel=\"noopener\">psupress.org/journals/jnls_chaucer.html</a></li></ul>"
+  },
+  {
+    "id": "langland",
+    "titleEn": "The Yearbook of Langland Studies",
+    "titleZh": "朗格兰研究年鉴",
+    "subtitle": "An annual journal of Piers Plowman and alliterative poetry",
+    "cover": null,
+    "palette": [
+      "#962a2c",
+      "#7a1a1d",
+      "#f1e3b8"
+    ],
+    "flag": "EU",
+    "publisher": "Brepols Publishers",
+    "platform": "BREPOLS Online",
+    "frequency": "年刊 · Annual (1 / year)",
+    "founded": "1987",
+    "issn": "0890-2917 · e-ISSN 2031-0242",
+    "subject": "Piers Plowman · William Langland · 头韵诗",
+    "sourceLabel": "brepols.net/series/yls",
+    "sourceUrl": "https://www.brepols.net/series/yls",
+    "about": "<p><strong>《朗格兰研究年鉴》</strong>(<em>The Yearbook of Langland Studies, YLS</em>)创刊于 1987 年,由 Brepols 出版,是国际皮尔斯犁地夫学会(International Piers Plowman Society)旗下唯一专门研究威廉·朗格兰(William Langland)与《农夫皮尔斯》(<em>Piers Plowman</em>)的学术年刊。每卷收录论文、研究笔记、书评、评议文章与年度文献目录,涵盖该诗的文学、历史、版本学与批评语境。</p><p><em>YLS</em> is the sole peer-reviewed annual devoted to Langland and the broader alliterative tradition.</p>",
+    "current": "<p><strong>当期完整目录请见:</strong></p><ul><li>BREPOLS Online · YLS 最新一卷 — <a href=\"https://www.brepolsonline.net/loi/yls\" target=\"_blank\" rel=\"noopener\">brepolsonline.net/loi/yls</a></li><li>Brepols 单卷购买 — <a href=\"https://www.brepols.net/series/yls\" target=\"_blank\" rel=\"noopener\">brepols.net/series/yls</a></li><li>Piers Plowman Society 公告 — <a href=\"https://piersplowman.org/yls/\" target=\"_blank\" rel=\"noopener\">piersplowman.org/yls</a></li></ul><p><em>具体文章列表请从上方页面整理后粘贴。</em></p>",
+    "previous": "<p><strong>本刊自 Vol. 1 (1987) 至今所有卷期归档:</strong></p><ul><li><strong>BREPOLS Online</strong> 全文(订阅) — <a href=\"https://www.brepolsonline.net/loi/yls\" target=\"_blank\" rel=\"noopener\">brepolsonline.net/loi/yls</a></li><li><strong>Brepols 系列页</strong> — <a href=\"https://www.brepols.net/series/yls\" target=\"_blank\" rel=\"noopener\">brepols.net/series/yls</a></li><li><strong>International Piers Plowman Society</strong>(YLS 主办方) — <a href=\"https://piersplowman.org/yls/\" target=\"_blank\" rel=\"noopener\">piersplowman.org/yls</a></li></ul>",
+    "editors": "<p><strong>现任主编(信息可能更新,以官网为准):</strong></p><ul><li><strong>Alastair Bennett</strong> — Royal Holloway, University of London</li><li><strong>Katharine Breen</strong> — Northwestern University</li><li><strong>Eric Weiskott</strong> — Boston College</li></ul><p>YLS 由国际皮尔斯犁地夫学会(<a href=\"https://piersplowman.org/\" target=\"_blank\" rel=\"noopener\">International Piers Plowman Society</a>)主办;编委顾问名单见 <a href=\"https://piersplowman.org/yls/\" target=\"_blank\" rel=\"noopener\">piersplowman.org/yls</a>。</p>",
+    "submit": "<p><strong>投稿(以 Brepols / Piers Plowman Society 最新指南为准):</strong></p><ul><li><strong>体例 Style</strong>: MHRA</li><li><strong>语种 Language</strong>: English</li><li><strong>同行评议 Peer Review</strong>: 双盲</li><li><strong>方式 Submission</strong>: 见 <a href=\"https://piersplowman.org/yls/\" target=\"_blank\" rel=\"noopener\">piersplowman.org/yls</a></li><li><strong>系列页面</strong> — <a href=\"https://www.brepols.net/series/yls\" target=\"_blank\" rel=\"noopener\">brepols.net/series/yls</a></li></ul>"
+  }
+];
+
+let state = {
+  journals: loadJournals(),
+  activeId: null,
+  sortDir: 'asc'
+};
+state.activeId = state.journals[0]?.id || null;
+
+function loadJournals(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw){
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch(e){}
+  return JSON.parse(JSON.stringify(SEED_JOURNALS));
+}
+function saveJournals(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.journals));
+    updateBadge();
+  } catch(e){
+    toast('保存失败 — 浏览器存储已满,试试压缩封面图');
+  }
+}
+function updateBadge(){
+  const bytes = new Blob([JSON.stringify(state.journals)]).size;
+  const kb = (bytes/1024).toFixed(0);
+  const c = state.journals.length;
+  document.getElementById('storeBadge').textContent = '~ ' + kb + ' KB';
+  document.getElementById('journalCount').textContent = c + '/' + c + ' 本';
+}
+
+/* ===================================================================
+   HELPERS
+   =================================================================== */
+function esc(s){
+  return String(s||'').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function getJournal(id){ return state.journals.find(j => j.id === id); }
+function shortName(j){
+  const t = (j.titleEn || '').replace(/^The\s+/i,'');
+  return t.split(' ').slice(0,2).join(' ') || (j.titleZh || '?');
+}
+function initials(j){
+  const t = (j.titleEn || j.titleZh || '?').replace(/^The\s+/i,'');
+  return t.charAt(0).toUpperCase();
+}
+
+/* default cover SVG when no image uploaded */
+function defaultCoverSvg(j, size){
+  const big = size === 'big';
+  const w = big ? 220 : 56, h = big ? 296 : 78;
+  const c1 = (j.palette && j.palette[0]) || '#5a5a8a';
+  const c2 = (j.palette && j.palette[1]) || '#3a3a6a';
+  const tc = (j.palette && j.palette[2]) || '#fff';
+  const id = 'cg-' + j.id + '-' + size;
+  const name = shortName(j);
+  if (big){
+    return '<svg viewBox="0 0 220 296" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1">' +
+      '<stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs>' +
+      '<rect width="220" height="296" fill="url(#'+id+')"/>' +
+      '<rect x="11" y="11" width="198" height="274" fill="none" stroke="'+tc+'" stroke-opacity=".4" stroke-width="0.7"/>' +
+      '<text x="110" y="80" text-anchor="middle" font-family="Source Serif 4, serif" font-size="14" letter-spacing="2" fill="'+tc+'">'+esc((j.titleEn||'').toUpperCase().split(' ')[0]||'JOURNAL')+'</text>' +
+      '<text x="110" y="160" text-anchor="middle" font-family="Source Serif 4, serif" font-style="italic" font-weight="700" font-size="34" fill="'+tc+'">'+esc(initials(j))+'</text>' +
+      '<line x1="55" y1="190" x2="165" y2="190" stroke="'+tc+'" stroke-opacity=".5" stroke-width="0.6"/>' +
+      '<text x="110" y="230" text-anchor="middle" font-family="Source Serif 4, serif" font-style="italic" font-size="11" fill="'+tc+'">'+esc(j.titleZh || name)+'</text>' +
+      '<text x="110" y="270" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-size="7" letter-spacing="2" fill="'+tc+'" opacity=".7">REPLACE WITH COVER</text>' +
+      '</svg>';
+  }
+  /* thumb */
+  return '<svg viewBox="0 0 56 78" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1">' +
+    '<stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs>' +
+    '<rect width="56" height="78" fill="url(#'+id+')"/>' +
+    '<text x="28" y="46" text-anchor="middle" font-family="Source Serif 4, serif" font-style="italic" font-weight="700" font-size="22" fill="'+tc+'">'+esc(initials(j))+'</text>' +
+    '</svg>';
+}
+function coverHTML(j, size){
+  if (j.cover) return '<img src="'+j.cover+'" alt="'+esc(j.titleEn)+' cover">';
+  return defaultCoverSvg(j, size);
+}
+
+/* random palette for new journals */
+const PALETTES = [
+  ['#3a5a7a','#1f3b5a','#f0e8c8'],
+  ['#7a3a3a','#5a1f1f','#f0e8c8'],
+  ['#3a6a4a','#1f4a2f','#f0e8c8'],
+  ['#5a3a7a','#3a1f5a','#f0e8c8'],
+  ['#7a5a3a','#5a3a1f','#f0e8c8'],
+  ['#2a4a6a','#1a2f4a','#f0e8c8']
+];
+function randomPalette(){ return PALETTES[Math.floor(Math.random()*PALETTES.length)]; }
+
+/* ===================================================================
+   RENDER — sidebar
+   =================================================================== */
+function sortedJournals(){
+  const arr = state.journals.slice();
+  const by = document.getElementById('sortBy')?.value || 'added';
+  if (by === 'founded') arr.sort((a,b) => (parseInt(a.founded)||9999) - (parseInt(b.founded)||9999));
+  else if (by === 'title') arr.sort((a,b) => (a.titleEn||'').localeCompare(b.titleEn||''));
+  if (state.sortDir === 'desc') arr.reverse();
+  return arr;
+}
+function renderSidebar(){
+  const ul = document.getElementById('journalList');
+  ul.innerHTML = '';
+  const journals = sortedJournals();
+  journals.forEach(j => {
+    const isUserAdded = !SEED_JOURNALS.find(s => s.id === j.id);
+    const li = document.createElement('li');
+    li.className = 'jc' + (j.id === state.activeId ? ' active' : '') + (isUserAdded ? ' user-added' : '');
+    li.dataset.key = j.id;
+    li.innerHTML =
+      '<figure class="thumb">' + coverHTML(j,'thumb') + '</figure>' +
+      '<div class="jc-meta">' +
+        '<h3>' + esc(j.titleEn) + '</h3>' +
+        (j.titleZh ? '<p class="zh">'+esc(j.titleZh)+'</p>' : '') +
+        '<div class="jc-tags">' +
+          (j.flag ? '<span class="jc-tag country">'+esc(j.flag)+'</span>' : '') +
+          (j.platform ? '<span class="jc-tag platform">'+esc(j.platform.split(' ')[0])+'</span>' : '') +
+          '<span class="jc-tag status">活跃</span>' +
+        '</div>' +
+        (j.publisher ? '<p class="pub">'+esc(j.publisher)+'</p>' : '') +
+      '</div>';
+    li.addEventListener('click', () => selectJournal(j.id));
+    ul.appendChild(li);
+  });
+  /* filter visibility from current search */
+  const q = document.querySelector('.sb-search')?.value;
+  if (q) filterSidebar(q);
+}
+
+/* ===================================================================
+   RENDER — main panel
+   =================================================================== */
+function renderMainPanel(){
+  const main = document.getElementById('mainPanel');
+  const j = getJournal(state.activeId);
+  if (!j){
+    main.innerHTML = '<div style="text-align:center;padding:80px 20px;color:#6a6a6a;">'+
+      '<h2 style="font-family:Source Serif 4,serif;color:#1a1a1a;">没有期刊</h2>'+
+      '<p>点击右上角或左侧的 <strong>+ 添加期刊</strong> 开始</p></div>';
+    return;
+  }
+  main.innerHTML =
+    '<div class="mp-actions">'+
+      '<button class="mp-btn" onclick="resetCover(\''+j.id+'\')">还原默认封面</button>'+
+      '<button class="mp-btn" onclick="exportSingle(\''+j.id+'\')">复制 JSON</button>'+
+      '<button class="mp-btn danger" onclick="deleteJournal(\''+j.id+'\')">删除此期刊</button>'+
+    '</div>'+
+    '<section class="pane active" data-key="'+j.id+'">'+
+      '<div class="profile">'+
+        '<figure class="profile-cover" data-cover-id="'+j.id+'">'+ coverHTML(j,'big') +'</figure>'+
+        '<div>'+
+          '<h2 class="profile-name editable" data-id="'+j.id+'" data-field="titleEn" data-placeholder="期刊英文名" contenteditable="true">'+esc(j.titleEn)+'</h2>'+
+          '<p class="profile-subtitle">'+
+            '<span class="zh editable" data-id="'+j.id+'" data-field="titleZh" data-placeholder="中文名" contenteditable="true">'+esc(j.titleZh||'')+'</span>'+
+            '<span class="editable" data-id="'+j.id+'" data-field="subtitle" data-placeholder="英文副标题 (可选)" contenteditable="true">'+esc(j.subtitle||'')+'</span>'+
+          '</p>'+
+          '<div class="field-grid">'+
+            fieldHTML(j, 'publisher', '出版社', 'PUBLISHER') +
+            fieldHTML(j, 'platform',  '所在平台', 'PLATFORM') +
+            fieldHTML(j, 'frequency', '出版周期', 'FREQUENCY') +
+            fieldHTML(j, 'founded',   '创刊年',  'FOUNDED') +
+            fieldHTML(j, 'issn',      'ISSN',    'ISSN') +
+            fieldHTML(j, 'subject',   '主题',    'SUBJECT') +
+          '</div>'+
+          '<p class="profile-source"><span class="lbl"><b>官方页面</b> SOURCE</span>'+
+            (j.sourceUrl
+              ? '<a href="'+esc(j.sourceUrl)+'" target="_blank" rel="noopener" class="editable" data-id="'+j.id+'" data-field="sourceLabel" data-placeholder="官方页面文字" contenteditable="true">'+esc(j.sourceLabel||j.sourceUrl)+'</a>'
+              : '<span class="editable" data-id="'+j.id+'" data-field="sourceLabel" data-placeholder="官方页面 URL" contenteditable="true">'+esc(j.sourceLabel||'')+'</span>'
+            )+
+          '</p>'+
+        '</div>'+
+      '</div>'+
+      '<nav class="tabs" data-pane="'+j.id+'">'+
+        '<button class="tab active" data-tab="about"><b>简介</b><i>About</i></button>'+
+        '<button class="tab" data-tab="current"><b>当期</b><i>Current Issue</i></button>'+
+        '<button class="tab" data-tab="previous"><b>往期</b><i>Previous Issues</i></button>'+
+        '<button class="tab" data-tab="editors"><b>编委</b><i>Editorial Board</i></button>'+
+        '<button class="tab" data-tab="submit"><b>投稿</b><i>Submissions</i></button>'+
+      '</nav>'+
+      '<div class="tab-content">'+
+        tabPaneHTML(j, 'about',    '简介',    'About this Journal',     '点击此处填写期刊简介(支持粘贴 HTML / 富文本)') +
+        tabPaneHTML(j, 'current',  '当期目录','Current Issue',          '点击此处粘贴最新一期的文章目录、作者、页码、链接') +
+        tabPaneHTML(j, 'previous', '往期归档','Previous Issues',        '点击此处粘贴往期所有卷与期的列表和链接,如:\n\nVol. 61 (2026)\n  · No. 1 — https://...\n  · No. 2 — https://...\nVol. 60 (2025) ...') +
+        tabPaneHTML(j, 'editors',  '编委会',  'Editorial Board',        '点击此处填写主编、副主编、编委名单') +
+        tabPaneHTML(j, 'submit',   '投稿',    'Submissions',            '点击此处填写投稿要求、字数、体例、联系方式') +
+      '</div>'+
+    '</section>';
+
+  /* wire up editable fields */
+  main.querySelectorAll('.editable').forEach(el => {
+    el.addEventListener('blur', () => {
+      const id = el.dataset.id, f = el.dataset.field;
+      if (!id || !f) return;
+      const val = (f === 'about' || f === 'current' || f === 'previous' || f === 'editors' || f === 'submit')
+        ? el.innerHTML
+        : el.innerText;
+      const j = getJournal(id);
+      if (j && j[f] !== val){
+        j[f] = val;
+        saveJournals();
+        if (f === 'titleEn' || f === 'titleZh' || f === 'publisher' || f === 'platform') renderSidebar();
+      }
+    });
+  });
+  main.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => switchTab(tab));
+  });
+  /* attach cover drag-and-drop */
+  attachCoverZone(main.querySelector('.profile-cover'), j.id);
+}
+
+function fieldHTML(j, field, zh, en){
+  return '<div class="field">'+
+    '<span class="lbl"><b>'+zh+'</b> '+en+'</span>'+
+    '<span class="val editable" data-id="'+j.id+'" data-field="'+field+'" data-placeholder="点击填写" contenteditable="true">'+esc(j[field]||'')+'</span>'+
+  '</div>';
+}
+
+function tabPaneHTML(j, key, zh, en, placeholder){
+  const isAbout = key === 'about';
+  const active = isAbout ? ' active' : '';
+  const content = j[key] || '';
+  return '<div class="tab-pane'+active+'" data-tab="'+key+'">'+
+    '<h3 class="section-title">'+zh+' <i>'+en+'</i></h3>'+
+    '<div class="tab-empty editable" data-id="'+j.id+'" data-field="'+key+'" data-placeholder="'+esc(placeholder)+'" contenteditable="true">'+content+'</div>'+
+  '</div>';
+}
+
+/* ===================================================================
+   ACTIONS
+   =================================================================== */
+function selectJournal(id){
+  state.activeId = id;
+  renderSidebar();
+  renderMainPanel();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function switchTab(btn){
+  const pane = btn.closest('.pane');
+  const k = btn.dataset.tab;
+  pane.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === btn));
+  pane.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.dataset.tab === k));
+}
+
+function deleteJournal(id){
+  const j = getJournal(id);
+  if (!j) return;
+  if (!confirm('确定删除「' + (j.titleEn || j.titleZh) + '」?\n该操作只在你的浏览器里生效,不会影响导入的备份文件。')) return;
+  state.journals = state.journals.filter(x => x.id !== id);
+  state.activeId = state.journals[0]?.id || null;
+  saveJournals();
+  rerender();
+  toast('已删除「' + (j.titleEn || j.titleZh) + '」');
+}
+
+function setCover(id, dataUrl){
+  const j = getJournal(id);
+  if (!j) return;
+  j.cover = dataUrl;
+  saveJournals();
+  /* refresh both the sidebar thumb and the main cover (single source) */
+  renderSidebar();
+  /* update only the main figure to avoid losing tab state */
+  const fig = document.querySelector('.profile-cover[data-cover-id="'+id+'"]');
+  if (fig){
+    fig.innerHTML = coverHTML(j, 'big');
+    attachCoverZone(fig, id);
+  }
+  toast('封面已更新 ✓');
+}
+
+function resetCover(id){
+  const j = getJournal(id);
+  if (!j) return;
+  j.cover = null;
+  saveJournals();
+  renderSidebar();
+  const fig = document.querySelector('.profile-cover[data-cover-id="'+id+'"]');
+  if (fig){
+    fig.innerHTML = coverHTML(j, 'big');
+    attachCoverZone(fig, id);
+  }
+  toast('已还原默认封面');
+}
+
+/* ===================================================================
+   ADD-journal modal
+   =================================================================== */
+function openAddModal(){
+  document.getElementById('addModal').classList.add('open');
+  setTimeout(() => document.getElementById('addTitleEn').focus(), 50);
+}
+function closeAddModal(){
+  document.getElementById('addModal').classList.remove('open');
+  document.getElementById('addTitleEn').value = '';
+  document.getElementById('addTitleZh').value = '';
+  document.getElementById('addCover').value = '';
+}
+function confirmAdd(){
+  const titleEn = document.getElementById('addTitleEn').value.trim();
+  const titleZh = document.getElementById('addTitleZh').value.trim();
+  const file    = document.getElementById('addCover').files[0];
+  if (!titleEn){ alert('请填写期刊英文名'); return; }
+
+  const id = 'j' + Date.now();
+  const newJ = {
+    id, titleEn, titleZh,
+    subtitle: '', cover: null, palette: randomPalette(),
+    flag: '', publisher: '', platform: '',
+    frequency: '', founded: '', issn: '', subject: '',
+    sourceLabel: '', sourceUrl: '',
+    about: '', current: '', previous: '', editors: '', submit: ''
+  };
+
+  function finalize(){
+    state.journals.push(newJ);
+    state.activeId = id;
+    saveJournals();
+    closeAddModal();
+    rerender();
+    toast('已添加「' + titleEn + '」 — 点击任意字段开始填写');
+  }
+
+  if (file){
+    if (!file.type.startsWith('image/')){ alert('封面必须是图片文件'); return; }
+    const reader = new FileReader();
+    reader.onload = e => { newJ.cover = e.target.result; finalize(); };
+    reader.readAsDataURL(file);
+  } else {
+    finalize();
+  }
+}
+
+/* ===================================================================
+   COVER drag-and-drop
+   =================================================================== */
+const MAX_BYTES = 1.5 * 1024 * 1024;
+
+function attachCoverZone(el, id){
+  if (!el) return;
+  el.classList.add('dz');
+  if (!el.querySelector('.dz-hint')){
+    const h = document.createElement('div');
+    h.className = 'dz-hint';
+    h.innerHTML = '拖入图片<br>或点击上传';
+    el.appendChild(h);
+  }
+  el.ondragenter = e => { e.preventDefault(); el.classList.add('dz-hover'); };
+  el.ondragover  = e => { e.preventDefault(); el.classList.add('dz-hover'); };
+  el.ondragleave = e => { if (!el.contains(e.relatedTarget)) el.classList.remove('dz-hover'); };
+  el.ondrop      = e => {
+    e.preventDefault(); el.classList.remove('dz-hover');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) handleCoverFile(id, file);
+  };
+  el.onclick = e => {
+    if (e.target.closest('a, button')) return;
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => inp.files[0] && handleCoverFile(id, inp.files[0]);
+    inp.click();
+  };
+}
+function handleCoverFile(id, file){
+  if (!file.type.startsWith('image/')){ toast('请拖入图片文件'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    if (dataUrl.length > MAX_BYTES * 1.4){ toast('图片太大,请压缩到约 1 MB 以内'); return; }
+    setCover(id, dataUrl);
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ===================================================================
+   SEARCH / SORT / IMPORT-EXPORT / RESET
+   =================================================================== */
+function filterSidebar(q){
+  q = (q||'').trim().toLowerCase();
+  document.querySelectorAll('#journalList .jc').forEach(c => {
+    const j = getJournal(c.dataset.key);
+    if (!j) return;
+    const hay = (j.titleEn+' '+j.titleZh+' '+j.publisher+' '+j.subject+' '+j.platform).toLowerCase();
+    c.style.display = (!q || hay.includes(q)) ? '' : 'none';
+  });
+}
+function toggleDir(){
+  state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+  document.getElementById('sortDir').textContent = state.sortDir === 'asc' ? '↑ 升' : '↓ 降';
+  renderSidebar();
+}
+function rerender(){ renderSidebar(); renderMainPanel(); updateBadge(); }
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state.journals, null, 2)], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = 'scriptorium-journals-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('已导出 JSON 备份');
+}
+function exportSingle(id){
+  const j = getJournal(id);
+  if (!j) return;
+  const text = JSON.stringify(j, null, 2);
+  navigator.clipboard?.writeText(text).then(
+    () => toast('已复制到剪贴板'),
+    () => { prompt('复制以下 JSON:', text); }
+  );
+}
+function importData(file){
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!Array.isArray(parsed)) throw new Error('not an array');
+      if (!confirm('导入会覆盖当前 ' + state.journals.length + ' 本期刊为 ' + parsed.length + ' 本。继续?')) return;
+      state.journals = parsed;
+      state.activeId = parsed[0]?.id || null;
+      saveJournals();
+      rerender();
+      toast('已导入 ' + parsed.length + ' 本期刊');
+    } catch(err){
+      alert('导入失败: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  document.getElementById('importInput').value = '';
+}
+function resetAll(){
+  if (!confirm('重置会清空你添加的所有期刊和上传的封面,恢复到初始两本范例。继续?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state.journals = JSON.parse(JSON.stringify(SEED_JOURNALS));
+  state.activeId = state.journals[0]?.id || null;
+  rerender();
+  toast('已重置为默认两本范例');
+}
+
+/* ===================================================================
+   TOAST
+   =================================================================== */
+let _toastEl;
+function toast(msg){
+  if (!_toastEl){
+    _toastEl = document.createElement('div');
+    _toastEl.className = 'dz-toast';
+    document.body.appendChild(_toastEl);
+  }
+  _toastEl.textContent = msg;
+  _toastEl.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => _toastEl.classList.remove('show'), 2400);
+}
+
+/* prevent dropping images outside zones from navigating away */
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop',     e => { if (!e.target.closest('.dz')) e.preventDefault(); });
+
+/* close modal on backdrop click or Escape */
+document.getElementById('addModal').addEventListener('click', e => {
+  if (e.target.id === 'addModal') closeAddModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('addModal').classList.contains('open')) closeAddModal();
+});
+
+/* ===================================================================
+   INIT
+   =================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  rerender();
+});
+if (document.readyState !== 'loading') rerender();
+</script>
+
+</body>
+</html>

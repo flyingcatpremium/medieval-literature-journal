@@ -1,0 +1,54 @@
+[
+  {
+    "id": "chaucer",
+    "titleEn": "The Chaucer Review",
+    "titleZh": "乔叟评论",
+    "subtitle": "A Journal of Medieval Studies and Literary Criticism",
+    "cover": null,
+    "palette": [
+      "#e8b53b",
+      "#d99a26",
+      "#3a2a08"
+    ],
+    "flag": "US",
+    "publisher": "Penn State University Press",
+    "platform": "Project MUSE · JSTOR",
+    "frequency": "季刊 · Quarterly (4 / year)",
+    "founded": "1966",
+    "issn": "0009-2002 · e-ISSN 1528-4204",
+    "subject": "Chaucer 研究 · 中古英语文学",
+    "sourceLabel": "psupress.org/journals/jnls_chaucer",
+    "sourceUrl": "https://www.psupress.org/journals/jnls_chaucer.html",
+    "about": "<p><strong>《乔叟评论》</strong>(<em>The Chaucer Review</em>)由 Robert W. Frank Jr. 与 Edmund Reiss 于 1966 年创立,Penn State University Press 出版,经同行评议。聚焦于乔叟(Geoffrey Chaucer)、其同时代作家、中古英语文学,以及与之相关的语言、版本考辨、社会与思想史议题,亦刊载关于中世纪哲学、神学与神话学的论文。每年四期。</p><p><em>The Chaucer Review</em> is a peer-reviewed quarterly devoted to Geoffrey Chaucer, his contemporaries, and Middle English literature; founded 1966.</p>",
+    "current": "<p><strong>当期完整目录请前往以下任一官方页面:</strong></p><ul><li>Project MUSE 当期 — <a href=\"https://muse.jhu.edu/journal/202\" target=\"_blank\" rel=\"noopener\">muse.jhu.edu/journal/202</a></li><li>JSTOR 最新一卷 — <a href=\"https://www.jstor.org/journal/chaucerrev\" target=\"_blank\" rel=\"noopener\">jstor.org/journal/chaucerrev</a></li><li>Penn State Press 期刊页 — <a href=\"https://www.psupress.org/journals/jnls_chaucer.html\" target=\"_blank\" rel=\"noopener\">psupress.org</a></li></ul><p><em>具体文章列表(题目、作者、页码、DOI)请自行从上方页面整理后粘贴在此。</em></p>",
+    "previous": "<p><strong>本刊自 Vol. 1 (1966) 至今,完整往期归档:</strong></p><ul><li><strong>Project MUSE</strong> — 1999 至今全文,<a href=\"https://muse.jhu.edu/journal/202\" target=\"_blank\" rel=\"noopener\">muse.jhu.edu/journal/202</a></li><li><strong>JSTOR</strong> — 1966 至今全文,<a href=\"https://www.jstor.org/journal/chaucerrev\" target=\"_blank\" rel=\"noopener\">jstor.org/journal/chaucerrev</a></li><li><strong>Penn State Press</strong> — 出版社主页,<a href=\"https://www.psupress.org/journals/jnls_chaucer.html\" target=\"_blank\" rel=\"noopener\">psupress.org/journals/jnls_chaucer.html</a></li><li><strong>Wikipedia</strong> — <a href=\"https://en.wikipedia.org/wiki/The_Chaucer_Review\" target=\"_blank\" rel=\"noopener\">en.wikipedia.org/wiki/The_Chaucer_Review</a></li></ul>",
+    "editors": "<p><strong>主编(信息可能更新,以官网为准):</strong></p><ul><li><strong>Susanna Fein</strong> — 主编(2001 至今),Kent State University</li><li><strong>David Raybin</strong> — 主编(2001 至今),Eastern Illinois University</li><li><strong>Megan Murton</strong> — 共同主编(Co-editor)</li><li><strong>Leah Schwebel</strong> — 共同主编(Co-editor)</li></ul><p><strong>历任主编:</strong> Robert W. Frank, Jr.(1966–2002,共同创办)、Edmund Reiss(共同创办)。</p><p>顾问编委会名单见 <a href=\"https://www.psupress.org/journals/jnls_chaucer.html\" target=\"_blank\" rel=\"noopener\">出版社官网</a>。</p>",
+    "submit": "<p><strong>投稿要求(以 Penn State University Press 最新指南为准):</strong></p><ul><li><strong>体例 Style</strong>: MLA</li><li><strong>篇幅 Length</strong>: 一般 8,000–12,000 词</li><li><strong>语种 Language</strong>: English</li><li><strong>同行评议 Peer Review</strong>: 双盲</li><li><strong>提交 Submission</strong>: 见 <a href=\"https://www.psupress.org/journals/jnls_chaucer.html\" target=\"_blank\" rel=\"noopener\">psupress.org/journals/jnls_chaucer.html</a></li></ul>"
+  },
+  {
+    "id": "langland",
+    "titleEn": "The Yearbook of Langland Studies",
+    "titleZh": "朗格兰研究年鉴",
+    "subtitle": "An annual journal of Piers Plowman and alliterative poetry",
+    "cover": null,
+    "palette": [
+      "#962a2c",
+      "#7a1a1d",
+      "#f1e3b8"
+    ],
+    "flag": "EU",
+    "publisher": "Brepols Publishers",
+    "platform": "BREPOLS Online",
+    "frequency": "年刊 · Annual (1 / year)",
+    "founded": "1987",
+    "issn": "0890-2917 · e-ISSN 2031-0242",
+    "subject": "Piers Plowman · William Langland · 头韵诗",
+    "sourceLabel": "brepols.net/series/yls",
+    "sourceUrl": "https://www.brepols.net/series/yls",
+    "about": "<p><strong>《朗格兰研究年鉴》</strong>(<em>The Yearbook of Langland Studies, YLS</em>)创刊于 1987 年,由 Brepols 出版,是国际皮尔斯犁地夫学会(International Piers Plowman Society)旗下唯一专门研究威廉·朗格兰(William Langland)与《农夫皮尔斯》(<em>Piers Plowman</em>)的学术年刊。每卷收录论文、研究笔记、书评、评议文章与年度文献目录,涵盖该诗的文学、历史、版本学与批评语境。</p><p><em>YLS</em> is the sole peer-reviewed annual devoted to Langland and the broader alliterative tradition.</p>",
+    "current": "<p><strong>当期完整目录请见:</strong></p><ul><li>BREPOLS Online · YLS 最新一卷 — <a href=\"https://www.brepolsonline.net/loi/yls\" target=\"_blank\" rel=\"noopener\">brepolsonline.net/loi/yls</a></li><li>Brepols 单卷购买 — <a href=\"https://www.brepols.net/series/yls\" target=\"_blank\" rel=\"noopener\">brepols.net/series/yls</a></li><li>Piers Plowman Society 公告 — <a href=\"https://piersplowman.org/yls/\" target=\"_blank\" rel=\"noopener\">piersplowman.org/yls</a></li></ul><p><em>具体文章列表请从上方页面整理后粘贴。</em></p>",
+    "previous": "<p><strong>本刊自 Vol. 1 (1987) 至今所有卷期归档:</strong></p><ul><li><strong>BREPOLS Online</strong> 全文(订阅) — <a href=\"https://www.brepolsonline.net/loi/yls\" target=\"_blank\" rel=\"noopener\">brepolsonline.net/loi/yls</a></li><li><strong>Brepols 系列页</strong> — <a href=\"https://www.brepols.net/series/yls\" target=\"_blank\" rel=\"noopener\">brepols.net/series/yls</a></li><li><strong>International Piers Plowman Society</strong>(YLS 主办方) — <a href=\"https://piersplowman.org/yls/\" target=\"_blank\" rel=\"noopener\">piersplowman.org/yls</a></li></ul>",
+    "editors": "<p><strong>现任主编(信息可能更新,以官网为准):</strong></p><ul><li><strong>Alastair Bennett</strong> — Royal Holloway, University of London</li><li><strong>Katharine Breen</strong> — Northwestern University</li><li><strong>Eric Weiskott</strong> — Boston College</li></ul><p>YLS 由国际皮尔斯犁地夫学会(<a href=\"https://piersplowman.org/\" target=\"_blank\" rel=\"noopener\">International Piers Plowman Society</a>)主办;编委顾问名单见 <a href=\"https://piersplowman.org/yls/\" target=\"_blank\" rel=\"noopener\">piersplowman.org/yls</a>。</p>",
+    "submit": "<p><strong>投稿(以 Brepols / Piers Plowman Society 最新指南为准):</strong></p><ul><li><strong>体例 Style</strong>: MHRA</li><li><strong>语种 Language</strong>: English</li><li><strong>同行评议 Peer Review</strong>: 双盲</li><li><strong>方式 Submission</strong>: 见 <a href=\"https://piersplowman.org/yls/\" target=\"_blank\" rel=\"noopener\">piersplowman.org/yls</a></li><li><strong>系列页面</strong> — <a href=\"https://www.brepols.net/series/yls\" target=\"_blank\" rel=\"noopener\">brepols.net/series/yls</a></li></ul>"
+  }
+]
